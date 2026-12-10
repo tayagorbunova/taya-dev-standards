@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- `import-x/no-cycle` skips packages in `node_modules`, since a cycle through a package can't come back to the project's files. This cut the rule from 5 s to 1.4 s, and ESLint from about 19 s to 15 s, in Scend.
+
+To upgrade a project, bump the pin to `#v0.3.2`.
+
 ## 0.3.1
 
 - Decisions go in `DECISIONS.md` at the project's root instead of `docs/decisions.md`, so they're tracked in git. The lint messages say so.

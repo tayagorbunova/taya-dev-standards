@@ -45,7 +45,7 @@ export default [
       curly: ["error", "all"],
       "no-nested-ternary": "error",
       "standards/no-comments": "error",
-      "import-x/no-cycle": "error",
+      "import-x/no-cycle": ["error", { ignoreExternal: true }],
       "check-file/filename-naming-convention": [
         "error",
         { "**/*.{ts,tsx,js,mjs}": "KEBAB_CASE" },
