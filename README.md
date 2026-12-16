@@ -17,3 +17,5 @@ Then extend the configs and add the project's own rules after them:
 - oxlint: `oxlint.config.ts` contains `defineConfig({ extends: [sharedConfig] })`, with `sharedConfig` imported from `"taya-dev-standards/oxlint"`. Install `oxlint-tsgolint` too, for the type-aware rules.
 - Stylelint: `extends: ["taya-dev-standards/stylelint"]`.
 - Prettier: `.prettierrc.json` contains `"taya-dev-standards/prettier"`.
+
+`pnpm exec check-page <page address>` screenshots and scans a page for the `styling` skill's checks. It needs `playwright` and `axe-core` in the project.
