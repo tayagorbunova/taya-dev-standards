@@ -2,6 +2,28 @@ const COLOR_PROPERTIES = ["/^(?!--).*color$/", "background", "fill", "stroke"];
 
 const SPACING_PROPERTIES = ["font-size", "/^margin/", "/^padding/", "/^(?!--).*gap$/"];
 
+const SYSTEM_COLORS = [
+  "AccentColor",
+  "AccentColorText",
+  "ActiveText",
+  "ButtonBorder",
+  "ButtonFace",
+  "ButtonText",
+  "Canvas",
+  "CanvasText",
+  "Field",
+  "FieldText",
+  "GrayText",
+  "Highlight",
+  "HighlightText",
+  "LinkText",
+  "Mark",
+  "MarkText",
+  "SelectedItem",
+  "SelectedItemText",
+  "VisitedText",
+];
+
 const KEYWORDS_ALLOWED_WITHOUT_TOKENS = [
   "0",
   "auto",
@@ -11,11 +33,7 @@ const KEYWORDS_ALLOWED_WITHOUT_TOKENS = [
   "unset",
   "currentColor",
   "transparent",
-  "Highlight",
-  "HighlightText",
-  "Canvas",
-  "CanvasText",
-  "GrayText",
+  ...SYSTEM_COLORS,
 ];
 
 const MAX_NESTING = 6;
@@ -34,9 +52,21 @@ const FUNCTION = String.raw`(?!-?var\()[\w-]+${PARENTHESIZED}`;
 
 const KEYWORD = KEYWORDS_ALLOWED_WITHOUT_TOKENS.join("|");
 
+const NUMBER = String.raw`(?:\d*\.)?\d+`;
+
+const REM = `-?${NUMBER}rem`;
+
+const VW = String.raw`(?<![\w.-])${NUMBER}vw\b`;
+
+const FONT_SIZE_LIMIT = `(?:${REM}|${TOKEN})`;
+
+const FLUID_FONT_SIZE = String.raw`clamp\(\s*${FONT_SIZE_LIMIT}\s*,[^,]+,\s*${FONT_SIZE_LIMIT}\s*\)`;
+
+const VW_OUTSIDE_FLUID_FONT_SIZE = new RegExp(`^(?!${FLUID_FONT_SIZE}$).*${VW}`, "is");
+
 function allowOnly(properties, parts) {
   const part = `(?:${parts.join("|")})`;
-  const value = new RegExp(String.raw`^${part}(?:\s+${part})*$`);
+  const value = new RegExp(String.raw`^${part}(?:\s+${part})*$`, "i");
 
   return Object.fromEntries(properties.map((property) => [property, [value]]));
 }
@@ -45,7 +75,7 @@ export default {
   extends: ["stylelint-config-recommended"],
   rules: {
     "declaration-property-unit-allowed-list": {
-      "font-size": ["rem"],
+      "font-size": ["rem", "vw"],
       "line-height": [],
     },
     "rule-selector-property-disallowed-list": {
@@ -63,9 +93,10 @@ export default {
     ],
     "unit-disallowed-list": ["vh"],
     "declaration-property-value-disallowed-list": {
-      transition: ["/\\ball\\b/"],
-      "transition-property": ["all"],
-      outline: ["none", "0"],
+      transition: ["/\\ball\\b/i"],
+      "transition-property": ["/^all$/i"],
+      outline: ["/^none$/i", "0"],
+      "font-size": [VW_OUTSIDE_FLUID_FONT_SIZE],
     },
     "property-disallowed-list": ["will-change"],
     "declaration-no-important": true,

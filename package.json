@@ -1,28 +1,58 @@
 {
   "name": "taya-dev-standards",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "format:check": "prettier --check ."
+  },
+  "bin": {
+    "check-page": "./bin/check-page.js"
+  },
   "exports": {
-    "./eslint": "./configs/eslint.js",
+    "./oxlint": "./configs/oxlint.js",
     "./stylelint": "./configs/stylelint.js",
     "./prettier": "./configs/prettier.js"
   },
   "files": [
+    "bin",
     "configs"
   ],
   "dependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-check-file": "^3.3.2",
-    "eslint-plugin-import-x": "^4.17.1",
-    "stylelint-config-recommended": "^18.0.0",
-    "typescript-eslint": "^8.72.1"
+    "stylelint-config-recommended": "^19.1.0"
   },
   "peerDependencies": {
-    "eslint": "^10.14.0",
-    "prettier": "^3.9.10",
-    "stylelint": "^17.16.0",
-    "typescript": ">=6"
-  }
+    "axe-core": "^4.6.0",
+    "oxlint": "^1.63.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "playwright": "^1.64.1",
+    "prettier": "^3.4.0",
+    "stylelint": "^18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "axe-core": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "axe-core": "^4.14.1",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.2.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.3.4",
+      "onFail": "download"
+    }
+  },
+  "prettier": "taya-dev-standards/prettier"
 }
