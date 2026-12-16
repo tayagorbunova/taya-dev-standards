@@ -1,6 +1,6 @@
 # taya-dev-standards
 
-My standards for every project: rules and skills for Claude Code, and lint and format configs.
+Standards for every project: rules and skills for Claude Code, and lint and format configs.
 
 - `rules/`: the working agreement, communication, code, testing and verification rules, which load in every project.
 - `skills/`: shared skills that load when a task needs them: planning, prototyping and styling.
