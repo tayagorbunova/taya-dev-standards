@@ -4,7 +4,7 @@ My standards for every project: rules and skills for Claude Code, and lint and f
 
 - `rules/`: the working agreement, communication, code, testing and verification rules, which load in every project.
 - `skills/`: shared skills that load when a task needs them: planning, prototyping and styling.
-- `configs/`: ESLint, Stylelint and Prettier configs, installed as a package.
+- `configs/`: oxlint, Stylelint and Prettier configs, installed as a package.
 
 ## Using the configs in a project
 
@@ -14,6 +14,6 @@ Add the package as a dev dependency, pinned to a tag:
 
 Then extend the configs and add the project's own rules after them:
 
-- ESLint: `import sharedConfig from "taya-dev-standards/eslint"`, placed after any framework config. Set `tsconfigRootDir` and the `import-x` resolver in the project.
+- oxlint: `oxlint.config.ts` contains `defineConfig({ extends: [sharedConfig] })`, with `sharedConfig` imported from `"taya-dev-standards/oxlint"`. Install `oxlint-tsgolint` too, for the type-aware rules.
 - Stylelint: `extends: ["taya-dev-standards/stylelint"]`.
 - Prettier: `.prettierrc.json` contains `"taya-dev-standards/prettier"`.

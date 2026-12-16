@@ -8,7 +8,7 @@
     "format:check": "prettier --check ."
   },
   "exports": {
-    "./eslint": "./configs/eslint.js",
+    "./oxlint": "./configs/oxlint.js",
     "./stylelint": "./configs/stylelint.js",
     "./prettier": "./configs/prettier.js"
   },
@@ -16,24 +16,20 @@
     "configs"
   ],
   "dependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-check-file": "^3.3.2",
-    "eslint-plugin-import-x": "^4.17.1",
-    "stylelint-config-recommended": "^19.1.0",
-    "typescript-eslint": "^8.72.1"
+    "stylelint-config-recommended": "^19.1.0"
   },
   "peerDependencies": {
-    "eslint": "^10.0.0",
+    "oxlint": "^1.63.0",
+    "oxlint-tsgolint": "^7.0.2001",
     "prettier": "^3.4.0",
-    "stylelint": "^18.0.0",
-    "typescript": "~6.0.0"
+    "stylelint": "^18.0.0"
   },
   "devDependencies": {
-    "eslint": "^10.17.0",
+    "@types/react": "^19.3.4",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.3",
-    "stylelint": "^18.2.0",
-    "typescript": "~6.0.3"
+    "stylelint": "^18.2.0"
   },
   "devEngines": {
     "packageManager": {
