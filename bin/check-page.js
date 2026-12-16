@@ -90,7 +90,7 @@ async function openPage(browser, url, combination) {
       await session.send("Page.setFontSizes", { fontSizes: combination.fontSizes });
     }
 
-    const response = await page.goto(url.href, { waitUntil: "networkidle" });
+    const response = await page.goto(url.href, { waitUntil: "load" });
 
     if (!response?.ok()) {
       throw new Error(`${url.href} answered ${response?.status() ?? "nothing"}`);
@@ -287,10 +287,7 @@ function tabOrderLines(tabStops) {
 }
 
 function report(url, results, findings) {
-  const rows = results.map(
-    (result) =>
-      `| ${result.combination.name} | ${result.violations.length} | ${result.incomplete.length} | ${result.scrollsSideways ? "yes" : "no"} | ${result.screenshot} |`,
-  );
+  const screenshots = results.map((result) => result.screenshot).join(", ");
 
   const findingLines = findings.map(
     (finding) => `- **${finding.combinations.join(", ")}**: ${finding.text}`,
@@ -301,11 +298,9 @@ function report(url, results, findings) {
   return [
     `# Check: ${url.href}`,
     "",
-    "In forced-colours, contrast isn't scanned, because axe reads the page's own colours. Judge it from the screenshot.",
+    `Screenshots: ${screenshots}`,
     "",
-    "| Combination | axe findings | axe needs review | Scrolls sideways | Screenshot |",
-    "| --- | --- | --- | --- | --- |",
-    ...rows,
+    "In forced-colours, contrast isn't scanned, because axe reads the page's own colours. Judge it from the screenshot.",
     "",
     "Findings:",
     "",

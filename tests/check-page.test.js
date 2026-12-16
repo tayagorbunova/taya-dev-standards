@@ -81,3 +81,11 @@ test("lists the tab order from the top when a field has focus on load", async ()
   assert.match(report, /^2\. textbox "Search" \(tab-02\.png\)$/m);
   assert.match(report, /^3\. button "Save" \(tab-03\.png\)$/m);
 });
+
+test("checks a page that keeps polling the server", async () => {
+  const report = await checkPage(
+    '<p>Live</p><script>setInterval(() => fetch("/status"), 200);</script>',
+  );
+
+  assert.match(report, /^Findings:\n\n- None$/m);
+});

@@ -7,8 +7,6 @@ description: The workflow for prototyping, exploring or trying a design or featu
 
 Explore a piece visually, let the user pick a winner, then finish it properly. Never move to the next stage without the user's yes.
 
-When a feature's look or interaction is still open, prototype it before planning. The `planning` skill then covers building the winner in the real app.
-
 ## Where
 
 - If the project has a prototype README (such as `prototype/README.md`), follow it for where versions go and how to check them.
