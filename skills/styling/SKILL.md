@@ -1,9 +1,18 @@
 ---
 name: styling
-description: Rules for styling web UI, covering units, design tokens, CSS, design-system components, layout, accessibility, performance, and the checks every UI change needs. Use when writing, reviewing or planning UI, CSS, components, design tokens or accessibility work, and before finishing any UI change.
+description: House rules for styling web UI, covering units, design tokens, CSS structure, design-system components, and the checks every UI change needs. Use when writing, reviewing or planning UI, CSS, components, design tokens or accessibility work, and before finishing any UI change.
 ---
 
 # Styling
+
+These are the house decisions for UI work. General web practice comes from two outside skills:
+
+- `modern-web-guidance` from Google shows the current way to build a pattern, such as a dialog, a form or dark mode. It runs at the start of each UI piece.
+- `web-design-guidelines` from Vercel reviews finished code. It runs as part of the checks at the end.
+
+Where either one disagrees with these rules, these rules win.
+
+These rules are defaults, not limits. When the user asks for something different, follow the user. Point out the trade-off only when the request would hurt accessibility.
 
 ## Units
 
@@ -17,6 +26,7 @@ description: Rules for styling web UI, covering units, design tokens, CSS, desig
   | Unitless                  | `line-height`                                                                   |
   | `%`, `fr`, viewport units | Layout proportions                                                              |
 
+- For viewport heights, use `dvh` or `svh`. Stylelint rejects `vh`, which is taller than the visible area while a phone's address bar shows.
 - Define token values in `rem`.
 
 ## Design tokens
@@ -24,18 +34,20 @@ description: Rules for styling web UI, covering units, design tokens, CSS, desig
 - Tokens are CSS custom properties on `:root` in the global stylesheet.
 - Base tokens hold raw values, such as the colour palette and the spacing and type scales, named by their place in a scale. Semantic tokens are named by purpose and reference base tokens. Components use semantic tokens for every colour, never base palette tokens.
 - Semantic colours are named `--color-{role}-{variant}-{state}`, for example `--color-action-primary-hover` or `--color-text-muted`. Roles: `text`, `background`, `surface`, `border`, `action`, `feedback`. States: `hover`, `pressed`, `disabled`.
-- Other shared values get semantic tokens too: control and icon sizes, content widths, z-index layers (`--z-popover`), the focus ring.
+- Other shared values get semantic tokens too: control and icon sizes, content widths, z-index layers (`--z-sticky`), the focus ring.
 - A unique component, such as a logo, keeps its own tokens next to its code, and they may use base palette tokens directly. Global CSS holds no feature tokens.
 - Define only tokens that code uses. A value used by one component is a custom property in that component's CSS. It moves to the global tokens once a second component needs it. When a shared value fits no scale step, add a step to the scale instead of a one-off value.
 - A value used by both CSS and TypeScript has one source in TypeScript and reaches CSS as a custom property.
 - Write colours in `oklch()`. When converting an existing hex colour, convert it exactly so it renders the same.
+- Mix colours with `color-mix()` in `oklab`, not `oklch`, which tints greys pink in Chrome.
 
 ## CSS
 
 - Global CSS holds only the reset, the tokens and base element styles.
 - A component never places or styles its parent, or another component's elements, and has no outer margin. The parent places and spaces its children, using `gap`.
-- Put `:hover` inside `@media (hover: hover)`, and show focus with `:focus-visible`.
+- Put `:hover` inside `@media (hover: hover)`, and show focus with `:focus-visible`. Anything revealed on hover also shows on keyboard focus, and stays visible on touch screens.
 - Don't add shadows (`box-shadow`, `drop-shadow()`, `text-shadow`) unless the user asks for one, prototypes included. Separate layers with colour or a border instead.
+- Use large blurs, `backdrop-filter` and animated shadows sparingly on big or often-redrawn areas, and measure their cost.
 
 ## Design-system components
 
@@ -47,43 +59,30 @@ description: Rules for styling web UI, covering units, design tokens, CSS, desig
 ## Layout
 
 - Work mobile first: base styles describe the narrowest layout, and `min-width` media queries add to it.
-- Add a breakpoint only when a layout needs it.
-- Prefer layouts that adapt without breakpoints (`flex-wrap`, `auto-fill`, `min()`, `clamp()`). Use container queries when a component's layout depends on its own width.
-- Layouts work at 320 CSS px wide without horizontal scrolling. Two-dimensional content, such as a canvas, is exempt.
-- Let long words wrap (`overflow-wrap`), and let flex or grid children that contain text shrink (`min-width: 0`).
-- Reserve space for images and media with `width` and `height` or `aspect-ratio`.
+- Add a breakpoint only when a layout needs it. Prefer layouts that adapt on their own (`flex-wrap`, `auto-fill`, `min()`, `clamp()`), and container queries when a component's layout depends on its own width.
 
 ## Accessibility
 
 - Meet WCAG 2.2 AA, including contrast for hover, focus and selected states.
 - Every interactive element shows a visible focus indicator on keyboard focus, drawn with `outline` from the focus ring tokens. A component that shows focus another way keeps a transparent outline, which forced colours mode turns into a visible ring.
 - Show focus, selected and current states with an outline, border, text or icon, so they survive forced colours mode.
-- Every panel and dialog defines where focus goes when it opens, where it returns when it closes, and its accessible name.
-- Keep focused elements from being hidden behind sticky content, using `scroll-padding`.
-- Primary controls are around 44 by 44 px.
-- Body text has a `line-height` of at least 1.5. Elements that contain text use `min-height` and padding, never a fixed height.
-- Form inputs use a font size of at least `1rem`, or iOS Safari zooms in on focus.
-- Never restrict zoom in the viewport settings.
-- Run non-essential animation only inside `@media (prefers-reduced-motion: no-preference)`.
 
-## Performance
+## Motion
 
-- Animate only `transform` and `opacity`, and list the transitioned properties explicitly. Small SVG line drawings on controls may animate their stroke for under half a second.
-- Use large blurs, `backdrop-filter` and animated shadows sparingly on big or often-redrawn areas, and measure their cost.
-
-## Browser support
-
-- Check support for the project's browser targets before relying on a feature, and use newer features as progressive enhancement.
+- Colour changes on controls, such as hover and pressed states, may transition. This is a deliberate exception to Vercel's "transform and opacity only".
+- Small SVG line drawings on controls may animate their stroke for under half a second.
 
 ## Checking UI changes
 
-Use the changed flow in the running app, then check:
+First, review the changed files with the `web-design-guidelines` skill, and fix what it finds. Skip its Vercel brand style: Title Case labels and "&" for "and".
 
-1. Widths: 320 px, each breakpoint, and a wide desktop window.
+Then use the changed flow in the running app, and check:
+
+1. Widths: 320 px, each breakpoint, and a wide desktop window. Nothing scrolls sideways except two-dimensional content, such as a canvas.
 2. Text size: Chrome's font size setting on "Very large", and 200% zoom. No clipped or overlapping text, and no horizontal scrolling outside two-dimensional content.
 3. Keyboard only: everything is reachable in a logical order, and focus is always visible and never hidden.
 4. DevTools → Rendering: emulate `forced-colors: active`, `prefers-reduced-motion: reduce` and vision deficiencies.
 5. Contrast of every new colour pair.
-6. On a phone: no hover state sticks after a tap, and targets are at least 24 by 24 px.
+6. On a phone: no hover state sticks after a tap, content revealed on hover is visible, and targets are at least 44 by 44 px.
 
 When a screenshot looks broken but DOM measurements look fine, trust the screenshot and resolve the contradiction.

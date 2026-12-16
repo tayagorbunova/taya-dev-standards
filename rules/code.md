@@ -1,5 +1,7 @@
 # Code
 
+The examples use TypeScript and React. In another language, follow the idea behind each rule.
+
 ## Comments
 
 - A rule that matters gets a test named after it, for example "returns 404, not 403, for another user's record", instead of a comment.

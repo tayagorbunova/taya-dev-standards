@@ -1,17 +1,21 @@
 ---
 name: planning
-description: How to plan bigger work before building it. Use whenever a task is a feature with several steps or a change across several parts of the app, whenever the user asks for a plan or a spec, and in plan mode. Skip it for small, obvious changes. Covers settling questions with the user, writing a short plan file, getting approval and working through it.
+description: How to plan bigger work before building it. Use whenever a task is a feature with several steps or a change across several parts of the app, or whenever the user asks for a plan or a spec. Skip it for small, obvious changes. Covers settling questions with the user, writing a short plan file, getting approval and working through it.
 ---
 
 # Planning
 
 Use this for bigger work: a feature with several steps, or a change across several parts of the app. Skip it when the change is small and the approach is obvious.
 
+When a feature's look or interaction is still open, prototype it first with the `prototyping` skill. The plan then covers building the winner in the real app.
+
 ## 1. Questions first
 
 - Look up facts yourself in the code, the docs and the installed versions. Ask the user only about decisions.
 - Ask all your current questions in one numbered round. Give each a recommended answer, worded so "yes" accepts it.
-- Ask another round only when the user's answers raise new questions. Then write the plan.
+- When more than one approach is reasonable, make the choice one of the questions: compare two or three options and their trade-offs, and recommend one.
+- Hold back a question whose answer depends on another question in the same round. Ask it in the next round, once that answer is in.
+- Ask another round only for the questions you held back and new ones the user's answers raise. Then write the plan.
 
 ## 2. The plan
 

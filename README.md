@@ -2,7 +2,7 @@
 
 My standards for every project: rules and skills for Claude Code, and lint and format configs.
 
-- `rules/`: the working agreement, communication, code, testing and verification rules. `global.md` lists the ones that load in every project.
+- `rules/`: the working agreement, communication, code, testing and verification rules, which load in every project.
 - `skills/`: shared skills that load when a task needs them: planning, prototyping and styling.
 - `configs/`: ESLint, Stylelint and Prettier configs, installed as a package.
 
