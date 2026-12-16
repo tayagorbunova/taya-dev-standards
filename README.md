@@ -41,3 +41,7 @@ Each folder in `skills/` is a skill that loads when its task comes up.
 ## Workflow
 
 <img src="docs/images/flow.svg" alt="Workflow in five steps. 1. Prototype: settle the look before building it. 2. Plan: make the important decisions up front. 3. Build: write the code, tests first. 4. Check: run lint, types, tests and UI checks. 5. Review: an agent reviews the code, then the user approves it.">
+
+## Credits
+
+Parts of `planning` and the testing rules come from [Matt Pocock's skills](https://github.com/mattpocock/skills), and parts of `prototyping` from [Emil Kowalski's](https://github.com/emilkowalski/skills). The `styling` skill uses Google's [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) and Vercel's [`web-design-guidelines`](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines).
