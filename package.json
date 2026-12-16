@@ -3,6 +3,10 @@
   "version": "0.3.2",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "format:check": "prettier --check ."
+  },
   "exports": {
     "./eslint": "./configs/eslint.js",
     "./stylelint": "./configs/stylelint.js",
@@ -24,5 +28,19 @@
     "prettier": "^3.9.10",
     "stylelint": "^17.16.0",
     "typescript": ">=6"
-  }
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "stylelint": "^17.16.0",
+    "typescript": "~6.0.3"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.3.4",
+      "onFail": "download"
+    }
+  },
+  "prettier": "taya-dev-standards/prettier"
 }
