@@ -76,7 +76,7 @@ These rules are defaults, not limits. When the user asks for something different
 
 First, review the changed files with the `web-design-guidelines` skill, and fix what it finds. Skip its Vercel brand style: Title Case labels and "&" for "and".
 
-Then, if the project has the `check-page` command, run `pnpm exec check-page <page address>` on each changed page while the dev server runs. It checks the page as it first loads, without signing in. Its report has screenshots at 320, 768 and 1280 px, at 200% zoom, with very large text, in forced colours and with reduced motion. It also lists axe findings, sideways scrolling and the tab order. Fix every finding, and judge every screenshot against the list below. Keep `.checks/` in `.gitignore`.
+Then, if the project has the `check-page` command, run `pnpm exec check-page <page address>` on each changed page while the dev server runs. If the app has a dark theme, run it again with `--color-scheme dark`. It checks the page as it first loads, without signing in. Its report has screenshots at 320, 768 and 1280 px, at 200% zoom, with very large text, in forced colours and with reduced motion. It also lists axe findings, sideways scrolling and the tab order. Fix every finding, and judge every screenshot against the list below. Keep `.checks/` in `.gitignore`.
 
 Then use the changed flow in the running app, and check the list below for what the report can't reach: other breakpoints, pages behind sign-in, states such as open dialogs, menus and errors, hover and focus states, vision deficiencies and the phone. Without `check-page`, check the whole list by hand.
 

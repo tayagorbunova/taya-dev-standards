@@ -2,6 +2,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { parseArgs } from "node:util";
 
 const SETTLE_MS = 600;
 
@@ -29,7 +30,12 @@ const COMBINATIONS = [
 
 const TAB_ORDER_COMBINATION = "1280";
 
-const USAGE = "Usage: check-page <page address>, such as http://localhost:5173/settings";
+const COLOR_SCHEMES = ["light", "dark"];
+
+const DEFAULT_COLOR_SCHEME = "light";
+
+const USAGE =
+  "Usage: check-page <page address> [--color-scheme dark], such as http://localhost:5173/settings";
 
 const INSTALL_HINT =
   "check-page needs Playwright and axe-core: run pnpm add -D playwright axe-core, then pnpm exec playwright install --only-shell chromium.";
@@ -64,18 +70,48 @@ function pageAddress(argument) {
   return WEB_PROTOCOLS.includes(url.protocol) ? url : undefined;
 }
 
-function reportFolder(url) {
-  const name = `${url.pathname}${url.search}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-  return path.resolve(".checks", name || "index");
+function isArgumentError(error) {
+  return typeof error.code === "string" && error.code.startsWith("ERR_PARSE_ARGS");
 }
 
-async function openPage(browser, url, combination) {
+function parseCommand(args) {
+  try {
+    const { values, positionals } = parseArgs({
+      args,
+      allowPositionals: true,
+      options: { "color-scheme": { type: "string", default: DEFAULT_COLOR_SCHEME } },
+    });
+
+    const url = positionals.length === 1 ? pageAddress(positionals[0]) : undefined;
+    const colorScheme = values["color-scheme"];
+
+    return url && COLOR_SCHEMES.includes(colorScheme) ? { url, colorScheme } : undefined;
+  } catch (error) {
+    if (isArgumentError(error)) {
+      return undefined;
+    }
+
+    throw error;
+  }
+}
+
+function reportFolder(url, colorScheme) {
+  const name =
+    `${url.pathname}${url.search}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "index";
+
+  return path.resolve(
+    ".checks",
+    colorScheme === DEFAULT_COLOR_SCHEME ? name : `${name}-${colorScheme}`,
+  );
+}
+
+async function openPage(browser, url, combination, colorScheme) {
   const context = await browser.newContext({
     viewport: combination.viewport,
+    colorScheme,
     deviceScaleFactor: combination.deviceScaleFactor ?? 1,
     forcedColors: combination.forcedColors ?? "none",
     reducedMotion: combination.reducedMotion ?? "no-preference",
@@ -212,8 +248,8 @@ async function saveTabStops(stops, outDir) {
   return saved;
 }
 
-async function checkCombination(tools, browser, url, combination, outDir) {
-  const { context, page } = await openPage(browser, url, combination);
+async function checkCombination(tools, browser, command, combination, outDir) {
+  const { context, page } = await openPage(browser, command.url, combination, command.colorScheme);
 
   try {
     const screenshot = `${combination.name}.png`;
@@ -286,7 +322,7 @@ function tabOrderLines(tabStops) {
   return lines;
 }
 
-function report(url, results, findings) {
+function report(command, results, findings) {
   const screenshots = results.map((result) => result.screenshot).join(", ");
 
   const findingLines = findings.map(
@@ -296,7 +332,9 @@ function report(url, results, findings) {
   const tabStops = results.flatMap((result) => result.tabStops);
 
   return [
-    `# Check: ${url.href}`,
+    `# Check: ${command.url.href}`,
+    "",
+    `Colour scheme: ${command.colorScheme}`,
     "",
     `Screenshots: ${screenshots}`,
     "",
@@ -314,15 +352,15 @@ function report(url, results, findings) {
 }
 
 async function main() {
-  const url = pageAddress(process.argv[2]);
+  const command = parseCommand(process.argv.slice(2));
 
-  if (!url) {
+  if (!command) {
     console.error(USAGE);
     process.exit(1);
   }
 
   const tools = await loadTools();
-  const outDir = reportFolder(url);
+  const outDir = reportFolder(command.url, command.colorScheme);
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
@@ -332,7 +370,7 @@ async function main() {
 
   try {
     for (const combination of COMBINATIONS) {
-      results.push(await checkCombination(tools, browser, url, combination, outDir));
+      results.push(await checkCombination(tools, browser, command, combination, outDir));
     }
   } finally {
     await browser.close();
@@ -342,7 +380,7 @@ async function main() {
   const findingCount = findings.filter((finding) => finding.counted).length;
   const reportPath = path.join(outDir, "report.md");
 
-  await writeFile(reportPath, report(url, results, findings));
+  await writeFile(reportPath, report(command, results, findings));
 
   console.log(`Findings: ${findingCount}. Report: ${reportPath}`);
 }

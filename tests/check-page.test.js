@@ -11,7 +11,7 @@ const CHECK_PAGE = path.join(import.meta.dirname, "..", "bin", "check-page.js");
 
 const run = promisify(execFile);
 
-async function checkPage(body) {
+async function checkPage(body, { options = [], folder = "sample" } = {}) {
   const server = createServer((request, response) => {
     response.setHeader("Content-Type", "text/html");
     response.end(
@@ -24,11 +24,13 @@ async function checkPage(body) {
   const project = await mkdtemp(path.join(tmpdir(), "check-page-"));
 
   try {
-    await run(process.execPath, [CHECK_PAGE, `http://localhost:${server.address().port}/sample`], {
-      cwd: project,
-    });
+    await run(
+      process.execPath,
+      [CHECK_PAGE, `http://localhost:${server.address().port}/sample`, ...options],
+      { cwd: project },
+    );
 
-    return await readFile(path.join(project, ".checks", "sample", "report.md"), "utf8");
+    return await readFile(path.join(project, ".checks", folder, "report.md"), "utf8");
   } finally {
     server.close();
     await rm(project, { recursive: true, force: true });
@@ -88,4 +90,18 @@ test("checks a page that keeps polling the server", async () => {
   );
 
   assert.match(report, /^Findings:\n\n- None$/m);
+});
+
+test("checks the dark colour scheme with --color-scheme dark, in a report of its own", async () => {
+  const body =
+    "<style>@media (prefers-color-scheme: dark) { p { color: #333; background: #000; } }</style><p>Hard to read in dark mode</p>";
+
+  const lightReport = await checkPage(body);
+  const darkReport = await checkPage(body, {
+    options: ["--color-scheme", "dark"],
+    folder: "sample-dark",
+  });
+
+  assert.match(lightReport, /^Findings:\n\n- None$/m);
+  assert.match(darkReport, /`color-contrast` \(serious\)/);
 });
